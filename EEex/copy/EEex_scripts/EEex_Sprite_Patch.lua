@@ -709,6 +709,42 @@
 	)
 
 	--[[
+	+------------------------------------------------------------------------------------------------+
+	| Ignore the target's Dexterity AC bonus or penalty if the attacker is invisible, has a backstab |
+	| multiplier of 2 or higher, and uses a non-ranged weapon ability                                |
+	+------------------------------------------------------------------------------------------------+
+	|   [EEex.dll] EEex::Sprite_Hook_ShouldIgnoreTargetDexterityAC(                                  |
+	|                  pAttackingSprite: CGameSprite*, pWeapon: CItem*, nWeaponAbility: int          |
+	|              ) -> bool                                                                         |
+	|       return:                                                                                  |
+	|           -> false - Apply the target's Dexterity AC modifier                                  |
+	|           -> true  - Skip the target's Dexterity AC modifier                                   |
+	+------------------------------------------------------------------------------------------------+
+	--]]
+
+	EEex_HookNOPsWithLabels(EEex_Label("Hook-CGameSprite::Hit()-BackstabDexterityAC"), 3, {
+		{"hook_integrity_watchdog_ignore_registers", {}}}, EEex_FlattenTable({
+			{[[
+				#MAKE_PROLOG(rax rcx rdx r8 r9 r10 r11)
+				mov rcx, rbx
+				mov rdx, qword ptr ds:[#$(1)]
+			]], {CGameSprite_Hit_SavedItem}, [[
+				mov r8d, dword ptr ds:[#$(1)]
+			]], {CGameSprite_Hit_SavedItemAbilityNum}, [[
+				call #L(EEex::Sprite_Hook_ShouldIgnoreTargetDexterityAC)
+				test al, al
+				#DESTROY_PROLOG
+				jnz skip_dexterity_ac_modifier
+
+				add ax, word ptr ss:[rbp+0x40]
+
+				skip_dexterity_ac_modifier:
+				mov word ptr ss:[rbp+0x48], ax
+			]]},
+		})
+	)
+
+	--[[
 	+---------------------------------------------------+
 	| Prevent clones from inheriting summoner's UUID    |
 	| Prevent exports from having a UUID                |

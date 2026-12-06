@@ -2499,6 +2499,10 @@ Operations=ADD 18
 Pattern=2BF90FAFC0
 Operations=ADD 9
 
+[Hook-CGameSprite::Hit()-BackstabDexterityAC]
+Pattern=66034540
+Operations=ADD 0
+
 [Hook-CGameSprite::IsOver()-B3Invis]
 Pattern=3843387627
 Operations=ADD 3
