@@ -2775,6 +2775,10 @@ Operations=ADD -6
 [Hook-CScreenWorld::ZoomToMap()-FirstInstruction]
 Pattern=488BC441544157
 
+[Hook-CSpawnFile::CSpawnFile()-EventListCursorOffset]
+Pattern=E85135
+Operations=ADD -44
+
 [Hook-CVidMode::SetDisplayMode()-DrawInit()]
 Pattern=84C0750733C0
 Operations=ADD -5
