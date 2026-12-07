@@ -70,6 +70,34 @@
 	end)
 
 	--[[
+	+---------------------------------------------------------------------------------------------------+
+	| Fix CSpawnFile's [spawn_main] events section traversal                                            |
+	+---------------------------------------------------------------------------------------------------+
+	| CSpawnFile follows next pointers while looking up each section named in the events list. Start at |
+	| the list head instead of the tail so every group is looked up in INI order.                       |
+	+---------------------------------------------------------------------------------------------------+
+	--]]
+
+	EEex_Utility_NewScope(function()
+		local cursorOffsetAddress = EEex_Label("Hook-CSpawnFile::CSpawnFile()-EventListCursorOffset")
+		local headDisplacement = 0xD0
+
+		local currentDisplacement = EEex_ReadU8(cursorOffsetAddress)
+		if currentDisplacement == headDisplacement then
+			return
+		end
+
+		if currentDisplacement ~= 0xD8 then
+			EEex_Error(string.format(
+				"Unexpected displacement 0x%02X at #L(Hook-CSpawnFile::CSpawnFile()-EventListCursorOffset)",
+				currentDisplacement
+			))
+		end
+
+		EEex_WriteU8(cursorOffsetAddress, headDisplacement)
+	end)
+
+	--[[
 	+----------------------------------------------------------------------------------------------------+
 	| BUG: v2.6.6.0 - op206/318/324 incorrectly indexes the source object's item list if the incoming    |
 	| effect's source spell has a name strref of -1 without first checking if the source was a sprite    |
